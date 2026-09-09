@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191512">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Deckel · Rapa Bar</title>
+<style>
+:root{
+  --bg:#191512;          /* dunkles Barholz */
+  --bg2:#221c17;
+  --paper:#f6f1e6;       /* Bonpapier */
+  --paper2:#efe8d8;
+  --ink:#26221d;         /* Druckfarbe */
+  --ink2:#6f6657;
+  --text:#ede6da;
+  --text2:#a89c8c;
+  --accent:#e8a33d;      /* Messing / Bernstein */
+  --accent-ink:#241a08;
+  --danger:#c4543a;
+  --radius:10px;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:var(--bg);
+  background-image:radial-gradient(1100px 500px at 50% -180px, #2a2119 0%, var(--bg) 62%);
+  color:var(--text);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  touch-action:manipulation;
+}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 120px}
+
+/* Kopf */
+header{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.moai{width:30px;height:42px;flex:none}
+h1{font-size:22px;font-weight:700;letter-spacing:.2px}
+.head-sub{font-size:13px;color:var(--text2)}
+.head-total{margin-left:auto;text-align:right}
+.head-total b{display:block;font:600 20px/1.2 var(--mono);color:var(--accent)}
+.head-total span{font-size:12px;color:var(--text2)}
+.gear{background:none;border:none;color:var(--text2);font-size:20px;padding:8px;margin-right:-6px}
+
+/* Suche + Sortierung */
+.controls{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.search{flex:1 1 100%;padding:11px 14px;border-radius:var(--radius);border:1px solid #3a3128;background:var(--bg2);color:var(--text);font-size:16px}
+.search::placeholder{color:#7d7264}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid #3a3128;background:var(--bg2);color:var(--text2);font-size:14px}
+.chip.on{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:600}
+
+/* Bon-Zettel */
+.slip{margin-bottom:18px}
+.slip-body{background:var(--paper);color:var(--ink);border-radius:3px 3px 0 0;padding:14px 16px 10px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.slip-tail{height:9px;background:
+  linear-gradient(45deg, transparent 33.33%, var(--paper) 33.33%, var(--paper) 66.66%, transparent 66.66%),
+  linear-gradient(-45deg, transparent 33.33%, var(--paper) 33.33%, var(--paper) 66.66%, transparent 66.66%);
+  background-size:14px 28px;background-position:0 -14px;background-repeat:repeat-x;
+  filter:drop-shadow(0 5px 8px rgba(0,0,0,.28))}
+.slip-head{display:flex;align-items:baseline;gap:10px;border-bottom:1px dashed #b9ad97;padding-bottom:8px;margin-bottom:6px}
+.slip-name{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.slip-edit{background:none;border:none;color:var(--ink2);font-size:14px;padding:4px 6px}
+.slip-sum{margin-left:auto;font:700 17px/1.2 var(--mono);white-space:nowrap}
+.bon{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dotted #d4c9b2;font-family:var(--mono);font-size:14.5px}
+.bon:last-child{border-bottom:none}
+.bon-day{color:var(--ink)}
+.bon-amt{margin-left:auto;white-space:nowrap}
+.bon-pay{flex:none;border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:6px;padding:7px 11px;font-size:13px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-weight:600}
+.bon-pay:active{background:var(--ink);color:var(--paper)}
+@media (prefers-reduced-motion:no-preference){
+  .slip.new{animation:slipIn .35s ease-out}
+  @keyframes slipIn{from{transform:translateY(8px);opacity:0}}
+}
+
+.empty{color:var(--text2);text-align:center;padding:60px 20px;font-size:15px;line-height:1.7}
+
+/* Untere Leiste */
+.bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(15,12,10,.92) 34%);padding:26px 14px calc(14px + env(safe-area-inset-bottom))}
+.bar-inner{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.btn-photo{flex:1;padding:16px;border:none;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:700;box-shadow:0 4px 16px rgba(232,163,61,.25)}
+.btn-manual{flex:none;padding:16px;border:1px solid #4a4034;border-radius:14px;background:var(--bg2);color:var(--text2);font-size:15px}
+
+/* Overlays */
+.ovl{position:fixed;inset:0;background:rgba(10,8,6,.7);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.ovl.show{display:flex}
+.panel{background:var(--bg2);color:var(--text);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;border:1px solid #3a3128;border-bottom:none}
+.panel h2{font-size:18px;margin-bottom:14px}
+.panel label{display:block;font-size:13px;color:var(--text2);margin:14px 0 5px}
+.panel input[type=text],.panel input[type=date],.panel input[type=password]{width:100%;padding:12px 13px;border-radius:var(--radius);border:1px solid #4a4034;background:var(--bg);color:var(--text);font-size:16px}
+.panel input.mono{font-family:var(--mono)}
+.namepick{display:flex;flex-direction:column;gap:8px;margin-top:5px}
+.namepick label{display:flex;align-items:center;gap:10px;margin:0;padding:11px 13px;border:1px solid #4a4034;border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:16px}
+.namepick input[type=radio]{width:18px;height:18px;accent-color:var(--accent)}
+.hint{font-size:12.5px;color:var(--text2);margin-top:6px;line-height:1.5}
+.warn{margin-top:12px;padding:10px 12px;border-radius:var(--radius);background:#3a2a1a;border:1px solid #8a5a2a;color:#f0c48a;font-size:13.5px;line-height:1.5}
+.raw{font:12.5px/1.5 var(--mono);color:var(--text2);margin-top:12px}
+.panel-btns{display:flex;gap:10px;margin-top:20px}
+.btn-main{flex:1;padding:14px;border:none;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:700}
+.btn-danger{flex:1;padding:14px;border:none;border-radius:12px;background:var(--danger);color:#fff;font-size:16px;font-weight:700}
+.btn-ghost{flex:1;padding:14px;border:1px solid #4a4034;border-radius:12px;background:none;color:var(--text2);font-size:16px}
+.set-row{display:flex;gap:10px;margin-top:10px}
+.set-row button{flex:1;padding:12px;border:1px solid #4a4034;border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:14.5px}
+.set-info{font-size:13px;color:var(--text2);margin-top:16px;line-height:1.7}
+.checkline{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14.5px;color:var(--text)}
+.checkline input{width:18px;height:18px;accent-color:var(--accent)}
+
+/* Ladeanzeige */
+.busy{position:fixed;inset:0;background:rgba(10,8,6,.78);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;z-index:60;color:var(--text);font-size:15px}
+.busy.show{display:flex}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid #4a4034;border-top-color:var(--accent);animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* Ersteinrichtung */
+.setup{position:fixed;inset:0;background:var(--bg);z-index:70;display:none;align-items:center;justify-content:center;padding:20px}
+.setup.show{display:flex}
+.setup-box{max-width:420px;width:100%}
+.setup-box h2{font-size:20px;margin:14px 0 8px}
+.setup-box p{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:16px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <svg class="moai" viewBox="0 0 30 44" aria-hidden="true"><path fill="#4a4034" d="M20 1c-6 0-11 3-13 8-2 4-2 9-2 14l-1 18c0 2 1 3 3 3h16c2 0 3-1 3-2l-1-13c2 0 3-1 3-3v-3c0-2-1-3-3-3l-1-11c0-5-1-8-4-8zm-9 13c2-1 5-1 7 0v3c-2-1-5-1-7 0v-3z"/></svg>
+    <div>
+      <h1>Deckel</h1>
+      <div class="head-sub">Rapa Bar</div>
+    </div>
+    <div class="head-total">
+      <b id="head-sum">0,00 €</b>
+      <span id="head-count">offen</span>
+    </div>
+    <button class="gear" onclick="openSettings()" aria-label="Einstellungen">⚙︎</button>
+  </header>
+
+  <div class="controls">
+    <input class="search" id="search" type="text" placeholder="Name suchen …" oninput="state.search=this.value;render()">
+    <button class="chip on" id="chip-name" onclick="setSort('name')">Name</button>
+    <button class="chip" id="chip-oldest" onclick="setSort('oldest')">Älteste</button>
+    <button class="chip" id="chip-amount" onclick="setSort('amount')">Betrag</button>
+  </div>
+
+  <div id="list"></div>
+  <div class="empty" id="empty" style="display:none">Noch keine offenen Deckel.<br>Fotografiere unten den ersten Bon.</div>
+</div>
+
+<div class="bar">
+  <div class="bar-inner">
+    <button class="btn-photo" onclick="document.getElementById('foto').click()">📷 Bon fotografieren</button>
+    <button class="btn-manual" onclick="openSheetManual()">Manuell</button>
+  </div>
+</div>
+<input type="file" id="foto" accept="image/*" capture="environment" style="display:none" onchange="onFoto(this)">
+
+<!-- Bon prüfen / speichern -->
+<div class="ovl" id="sheet-ovl">
+  <div class="panel">
+    <h2 id="sheet-title">Bon prüfen</h2>
+    <div id="sheet-warn"></div>
+    <label>Geschäftstag</label>
+    <input type="date" id="f-day" class="mono">
+    <div class="hint" id="f-day-hint"></div>
+    <label>Name</label>
+    <div id="f-name-zone"></div>
+    <label>Summe (€)</label>
+    <input type="text" id="f-amount" class="mono" inputmode="decimal" placeholder="21,50">
+    <div class="raw" id="sheet-raw"></div>
+    <div class="panel-btns">
+      <button class="btn-ghost" onclick="closeOvl('sheet-ovl')">Abbrechen</button>
+      <button class="btn-main" onclick="saveSheet()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bezahlen / löschen -->
+<div class="ovl" id="pay-ovl">
+  <div class="panel">
+    <h2>Bon bezahlt?</h2>
+    <p id="pay-text" style="font-size:15px;line-height:1.6;color:var(--text2)"></p>
+    <div class="panel-btns">
+      <button class="btn-ghost" onclick="closeOvl('pay-ovl')">Abbrechen</button>
+      <button class="btn-danger" id="pay-yes">Ja, bezahlt – löschen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Voller Name -->
+<div class="ovl" id="name-ovl">
+  <div class="panel">
+    <h2>Voller Name</h2>
+    <label>Voller Name für diesen Eintrag</label>
+    <input type="text" id="n-full" placeholder="z. B. Luis Beneken">
+    <div class="checkline" id="n-all-line" style="display:none">
+      <input type="checkbox" id="n-all" checked>
+      <span id="n-all-text"></span>
+    </div>
+    <div class="hint">Die Gruppierung in der Liste läuft über den vollen Namen, sobald einer eingetragen ist. Leer lassen und speichern entfernt den vollen Namen wieder.</div>
+    <div class="panel-btns">
+      <button class="btn-ghost" onclick="closeOvl('name-ovl')">Abbrechen</button>
+      <button class="btn-main" id="n-save">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Einstellungen -->
+<div class="ovl" id="set-ovl">
+  <div class="panel">
+    <h2>Einstellungen</h2>
+    <label>Anthropic API-Schlüssel</label>
+    <input type="password" id="s-key" class="mono" autocomplete="off">
+    <div class="hint" id="s-key-hint"></div>
+    <label>Backup</label>
+    <div class="set-row">
+      <button onclick="exportBackup()">Exportieren</button>
+      <button onclick="document.getElementById('imp').click()">Importieren</button>
+    </div>
+    <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
+    <div class="set-info" id="s-info"></div>
+    <div class="set-info">Deckel v1 · Daten liegen auf diesem Gerät (Cloud-Sync folgt in einem späteren Schritt). Exportiere regelmäßig ein Backup.</div>
+    <div class="panel-btns">
+      <button class="btn-ghost" onclick="closeOvl('set-ovl')">Schließen</button>
+      <button class="btn-main" onclick="saveSettings()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ersteinrichtung -->
+<div class="setup" id="setup">
+  <div class="setup-box">
+    <svg class="moai" style="width:40px;height:56px" viewBox="0 0 30 44" aria-hidden="true"><path fill="#4a4034" d="M20 1c-6 0-11 3-13 8-2 4-2 9-2 14l-1 18c0 2 1 3 3 3h16c2 0 3-1 3-2l-1-13c2 0 3-1 3-3v-3c0-2-1-3-3-3l-1-11c0-5-1-8-4-8z"/></svg>
+    <h2>Deckel einrichten</h2>
+    <p>Gib einmalig deinen Anthropic API-Schlüssel ein. Er wird nur auf diesem Gerät gespeichert – derselbe Schlüssel wie bei Lagerfeld.</p>
+    <input type="text" id="setup-key" class="mono" placeholder="sk-ant-…" autocomplete="off" style="width:100%;padding:12px 13px;border-radius:10px;border:1px solid #4a4034;background:var(--bg2);color:var(--text);font-size:15px">
+    <div class="panel-btns">
+      <button class="btn-main" onclick="setupSave()">Speichern &amp; starten</button>
+    </div>
+  </div>
+</div>
+
+<div class="busy" id="busy">
+  <div class="spin"></div>
+  <div id="busy-text">Bon wird gelesen …</div>
+</div>
+
+<script>
+var PROXY_URL = 'https://lagerfeld-proxy.hengsthansen.workers.dev/';
+var MODEL = 'claude-sonnet-4-5-20250929';
+var LS_DB = 'deckel_db1';
+var LS_KEY = 'deckel_apikey';
+var MIN_YEAR = 2022;
+
+var db = load();
+var state = { sort: 'name', search: '', sheet: null };
+
+function load(){
+  try{
+    var d = JSON.parse(localStorage.getItem(LS_DB) || 'null');
+    if(d && d.entries && Array.isArray(d.entries)) return d;
+  }catch(e){}
+  return { v:1, entries:[] };
+}
+function persist(){
+  try{ localStorage.setItem(LS_DB, JSON.stringify(db)); }
+  catch(e){ alert('Speichern fehlgeschlagen: ' + e.message); }
+}
+
+/* ---------- Helfer ---------- */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmt(cents){ return (cents/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €'; }
+function parseAmount(s){
+  if(typeof s === 'number') return Math.round(s*100);
+  if(!s) return null;
+  s = String(s).replace(/[€\s]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');
+  var n = parseFloat(s);
+  return isNaN(n) ? null : Math.round(n*100);
+}
+var WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+function dayKey(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function keyToDate(k){ var p = k.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function fmtDay(k){ var d = keyToDate(k); return WD[d.getDay()] + ', ' + String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + d.getFullYear(); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* Geschäftstag: letzter Freitag/Samstag vor dem Druckzeitpunkt.
+   Fr/Sa ab 18 Uhr = derselbe Tag (Öffnungsabend).
+   Sa vor 18 Uhr = Freitag (Nacht/Morgen oder später Abschluss).
+   Alles andere (So–Do jederzeit, Fr vor 18 Uhr) = letzter Samstag davor. */
+function computeBusinessDay(dt){
+  var wd = dt.getDay(), h = dt.getHours();
+  var x = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  if((wd === 5 || wd === 6) && h >= 18) return x;
+  if(wd === 6 && h < 18){ x.setDate(x.getDate()-1); return x; }
+  do{ x.setDate(x.getDate()-1); }while(x.getDay() !== 6);
+  return x;
+}
+function parsePrintedDate(datum, uhrzeit){
+  if(!datum) return null;
+  var m = String(datum).match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);
+  if(!m) return null;
+  var y = +m[3]; if(y < 100) y += 2000;
+  var hh = 12, mm = 0;
+  var t = String(uhrzeit||'').match(/(\d{1,2})[:.](\d{2})/);
+  if(t){ hh = +t[1]; mm = +t[2]; }
+  var d = new Date(y, +m[2]-1, +m[1], hh, mm);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+/* ---------- API-Schlüssel ---------- */
+function getApiKey(){ return localStorage.getItem(LS_KEY) || localStorage.getItem('lagerfeld_apikey') || ''; }
+function setupSave(){
+  var k = document.getElementById('setup-key').value.trim();
+  if(!k){ alert('Bitte Schlüssel eintragen.'); return; }
+  localStorage.setItem(LS_KEY, k);
+  document.getElementById('setup').classList.remove('show');
+}
+
+/* ---------- Foto & Erkennung ---------- */
+function onFoto(inp){
+  var file = inp.files && inp.files[0];
+  inp.value = '';
+  if(!file) return;
+  if(!getApiKey()){ document.getElementById('setup').classList.add('show'); return; }
+  busy(true, 'Bon wird gelesen …');
+  resizeImage(file).then(function(b64){ return apiExtract(b64); })
+  .then(function(res){
+    busy(false);
+    openSheetFromScan(res);
+  })
+  .catch(function(e){
+    busy(false);
+    if(confirm('Erkennung fehlgeschlagen (' + e.message + ').\nBon von Hand eintragen?')) openSheetManual();
+  });
+}
+function resizeImage(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      var max = 1600, w = img.width, h = img.height;
+      if(w > h && w > max){ h = Math.round(h*max/w); w = max; }
+      else if(h >= w && h > max){ w = Math.round(w*max/h); h = max; }
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('Bild konnte nicht geladen werden')); };
+    img.src = url;
+  });
+}
+var PROMPT = 'Auf dem Foto ist ein Kassenbon der Rapa Bar (evtl. in einem Ordner abgeheftet). Falls mehrere Bons sichtbar sind, lies NUR den vordersten, am vollständigsten sichtbaren Bon.\n' +
+'Antworte AUSSCHLIESSLICH mit einem JSON-Objekt, ohne Markdown, ohne Erklärungen, exakt in diesem Format:\n' +
+'{"datum":"TT.MM.JJJJ","uhrzeit":"HH:MM","rnr":"12345","total":"21,50","namen":["luis"]}\n' +
+'Regeln:\n' +
+'- "datum" und "uhrzeit" stehen in der Zeile mit der Rechnungsnummer (RNr.).\n' +
+'- "rnr" ist die Rechnungsnummer.\n' +
+'- "total" ist der Betrag hinter "Total:".\n' +
+'- "namen": ALLE Positionen mit Einzelpreis 0,00 € – das sind Gästenamen, keine Artikel (z. B. "1x luis   0,00 €" ergibt "luis"). Positionen mit Preis über 0 sind Artikel und gehören NICHT hinein. Nimm den Text ohne führendes "1x".\n' +
+'- Was nicht lesbar ist: Wert auf null setzen.';
+function apiExtract(b64){
+  return fetch(PROXY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json', 'x-api-key': getApiKey(), 'anthropic-version':'2023-06-01' },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 400,
+      messages: [{ role:'user', content: [
+        { type:'image', source:{ type:'base64', media_type:'image/jpeg', data: b64 } },
+        { type:'text', text: PROMPT }
+      ]}]
+    })
+  }).then(function(r){ return r.json(); })
+  .then(function(data){
+    if(data.error) throw new Error(data.error.message || 'API-Fehler');
+    var text = (data.content || []).map(function(b){ return b.text || ''; }).join('');
+    text = text.replace(/```json|```/g, '').trim();
+    var j = JSON.parse(text);
+    return j;
+  });
+}
+
+/* ---------- Prüf-Panel ---------- */
+function openSheetFromScan(j){
+  var names = Array.isArray(j.namen) ? j.namen.filter(function(n){ return n && String(n).trim(); }).map(function(n){ return String(n).trim(); }) : [];
+  var printed = parsePrintedDate(j.datum, j.uhrzeit);
+  var day = printed ? computeBusinessDay(printed) : null;
+  var warns = [];
+  if(!printed) warns.push('Datum konnte nicht gelesen werden – bitte Geschäftstag von Hand wählen.');
+  if(day && day.getFullYear() < MIN_YEAR) warns.push('Geschäftstag liegt vor ' + MIN_YEAR + ' – Datum prüfen.');
+  if(day && day.getFullYear() > new Date().getFullYear()) warns.push('Geschäftstag liegt in der Zukunft – Datum prüfen.');
+  var rnr = j.rnr ? String(j.rnr).trim() : '';
+  if(rnr && db.entries.some(function(e){ return e.rnr === rnr; })) warns.push('Bon-Nr. ' + esc(rnr) + ' ist schon gespeichert – Doppel?');
+  if(names.length === 0) warns.push('Kein Name (0,00-€-Position) erkannt – bitte eintragen.');
+  openSheet({
+    title: 'Bon prüfen',
+    day: day ? dayKey(day) : '',
+    names: names,
+    amount: parseAmount(j.total),
+    rnr: rnr,
+    raw: (j.datum ? 'Aufdruck: ' + esc(j.datum) + (j.uhrzeit ? ', ' + esc(j.uhrzeit) : '') : '') + (rnr ? ' · Bon-Nr. ' + esc(rnr) : ''),
+    warns: warns
+  });
+}
+function openSheetManual(){
+  openSheet({ title:'Bon manuell eintragen', day:'', names:[], amount:null, rnr:'', raw:'', warns:[] });
+}
+function openSheet(cfg){
+  state.sheet = cfg;
+  document.getElementById('sheet-title').textContent = cfg.title;
+  document.getElementById('sheet-warn').innerHTML = cfg.warns.map(function(w){ return '<div class="warn">' + w + '</div>'; }).join('');
+  document.getElementById('f-day').value = cfg.day;
+  document.getElementById('f-day-hint').textContent = cfg.day ? fmtDay(cfg.day) : '';
+  document.getElementById('f-day').onchange = function(){
+    document.getElementById('f-day-hint').textContent = this.value ? fmtDay(this.value) : '';
+  };
+  var zone = document.getElementById('f-name-zone');
+  if(cfg.names.length > 1){
+    zone.innerHTML = '<div class="namepick">' + cfg.names.map(function(n,i){
+      return '<label><input type="radio" name="npick" value="' + i + '"' + (i===0?' checked':'') + '> ' + esc(n) + '</label>';
+    }).join('') +
+    '<label><input type="radio" name="npick" value="free"> <input type="text" id="f-name-free" placeholder="anderer Name" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid #4a4034;background:var(--bg2);color:var(--text);font-size:15px" onfocus="document.querySelector(\'input[name=npick][value=free]\').checked=true"></label>' +
+    '</div><div class="hint">Mehrere 0,00-€-Positionen erkannt – auf welchen Namen läuft der Deckel?</div>';
+  } else {
+    zone.innerHTML = '<input type="text" id="f-name" value="' + esc(cfg.names[0] || '') + '" placeholder="z. B. luis">';
+  }
+  document.getElementById('f-amount').value = cfg.amount != null ? (cfg.amount/100).toFixed(2).replace('.',',') : '';
+  document.getElementById('sheet-raw').textContent = '';
+  document.getElementById('sheet-raw').innerHTML = cfg.raw;
+  openOvl('sheet-ovl');
+}
+function saveSheet(){
+  var cfg = state.sheet;
+  var day = document.getElementById('f-day').value;
+  if(!day){ alert('Bitte Geschäftstag wählen.'); return; }
+  var y = +day.split('-')[0];
+  if(y < MIN_YEAR || y > new Date().getFullYear()){
+    if(!confirm('Der Geschäftstag liegt bei ' + y + ' – wirklich speichern?')) return;
+  }
+  var name = '';
+  if(cfg.names.length > 1){
+    var sel = document.querySelector('input[name=npick]:checked');
+    name = (sel && sel.value === 'free') ? document.getElementById('f-name-free').value.trim() : cfg.names[+sel.value];
+  } else {
+    name = document.getElementById('f-name').value.trim();
+  }
+  if(!name){ alert('Bitte Namen eintragen.'); return; }
+  var amount = parseAmount(document.getElementById('f-amount').value);
+  if(amount == null || amount < 0){ alert('Bitte Summe prüfen.'); return; }
+  db.entries.push({ id: uid(), day: day, name: name, fullName: '', amount: amount, rnr: cfg.rnr || '', created: new Date().toISOString() });
+  persist();
+  state.lastAdded = name.toLowerCase();
+  closeOvl('sheet-ovl');
+  render();
+}
+
+/* ---------- Liste ---------- */
+function effName(e){ return (e.fullName || e.name).trim(); }
+function groups(){
+  var map = {};
+  db.entries.forEach(function(e){
+    var k = effName(e).toLowerCase();
+    if(!map[k]) map[k] = { key:k, label: effName(e), entries:[], total:0, oldest:'9999' };
+    map[k].entries.push(e);
+    map[k].total += e.amount;
+    if(e.day < map[k].oldest) map[k].oldest = e.day;
+  });
+  var arr = Object.keys(map).map(function(k){ return map[k]; });
+  arr.forEach(function(g){ g.entries.sort(function(a,b){ return a.day < b.day ? -1 : 1; }); });
+  if(state.search.trim()){
+    var q = state.search.trim().toLowerCase();
+    arr = arr.filter(function(g){
+      return g.label.toLowerCase().indexOf(q) >= 0 || g.entries.some(function(e){ return e.name.toLowerCase().indexOf(q) >= 0; });
+    });
+  }
+  if(state.sort === 'name') arr.sort(function(a,b){ return a.label.localeCompare(b.label,'de'); });
+  else if(state.sort === 'oldest') arr.sort(function(a,b){ return a.oldest < b.oldest ? -1 : 1; });
+  else arr.sort(function(a,b){ return b.total - a.total; });
+  return arr;
+}
+function render(){
+  var arr = groups();
+  var list = document.getElementById('list');
+  list.innerHTML = arr.map(function(g){
+    var isNew = state.lastAdded && g.key === state.lastAdded;
+    return '<div class="slip' + (isNew?' new':'') + '">' +
+      '<div class="slip-body">' +
+        '<div class="slip-head">' +
+          '<span class="slip-name">' + esc(g.label) + '</span>' +
+          '<button class="slip-edit" data-act="name" data-id="' + g.entries[0].id + '" aria-label="Namen bearbeiten">✎ Name</button>' +
+          '<span class="slip-sum">' + fmt(g.total) + '</span>' +
+        '</div>' +
+        g.entries.map(function(e){
+          return '<div class="bon">' +
+            '<span class="bon-day">' + fmtDay(e.day) + '</span>' +
+            '<span class="bon-amt">' + fmt(e.amount) + '</span>' +
+            '<button class="bon-pay" data-act="pay" data-id="' + e.id + '">Bezahlt ✓</button>' +
+          '</div>';
+        }).join('') +
+      '</div><div class="slip-tail"></div>' +
+    '</div>';
+  }).join('');
+  state.lastAdded = null;
+  document.getElementById('empty').style.display = db.entries.length ? 'none' : 'block';
+  var sum = db.entries.reduce(function(s,e){ return s + e.amount; }, 0);
+  document.getElementById('head-sum').textContent = fmt(sum);
+  document.getElementById('head-count').textContent = db.entries.length + (db.entries.length === 1 ? ' Bon offen' : ' Bons offen');
+}
+document.getElementById('list').addEventListener('click', function(ev){
+  var b = ev.target.closest('[data-act]');
+  if(!b) return;
+  if(b.dataset.act === 'pay') openPay(b.dataset.id);
+  if(b.dataset.act === 'name') openName(b.dataset.id);
+});
+function setSort(m){
+  state.sort = m;
+  ['name','oldest','amount'].forEach(function(x){
+    document.getElementById('chip-' + x).classList.toggle('on', x === m);
+  });
+  render();
+}
+
+/* ---------- Bezahlen ---------- */
+function openPay(id){
+  var e = db.entries.find(function(x){ return x.id === id; });
+  if(!e) return;
+  document.getElementById('pay-text').innerHTML =
+    'Bon von <b style="color:var(--text)">' + esc(effName(e)) + '</b> vom ' + fmtDay(e.day) + ' über <b style="color:var(--text)">' + fmt(e.amount) + '</b> als bezahlt markieren?<br>Der Eintrag wird endgültig gelöscht.';
+  document.getElementById('pay-yes').onclick = function(){
+    db.entries = db.entries.filter(function(x){ return x.id !== id; });
+    persist();
+    closeOvl('pay-ovl');
+    render();
+  };
+  openOvl('pay-ovl');
+}
+
+/* ---------- Voller Name ---------- */
+function openName(id){
+  var e = db.entries.find(function(x){ return x.id === id; });
+  if(!e) return;
+  var mates = db.entries.filter(function(x){ return effName(x).toLowerCase() === effName(e).toLowerCase(); });
+  document.getElementById('n-full').value = e.fullName || '';
+  var line = document.getElementById('n-all-line');
+  if(mates.length > 1){
+    line.style.display = 'flex';
+    document.getElementById('n-all').checked = true;
+    document.getElementById('n-all-text').textContent = 'Für alle ' + mates.length + ' Bons von „' + effName(e) + '" übernehmen';
+  } else line.style.display = 'none';
+  document.getElementById('n-save').onclick = function(){
+    var v = document.getElementById('n-full').value.trim();
+    var targets = (mates.length > 1 && document.getElementById('n-all').checked) ? mates : [e];
+    targets.forEach(function(x){ x.fullName = v; });
+    persist();
+    closeOvl('name-ovl');
+    render();
+  };
+  openOvl('name-ovl');
+}
+
+/* ---------- Einstellungen ---------- */
+function openSettings(){
+  var own = localStorage.getItem(LS_KEY);
+  document.getElementById('s-key').value = getApiKey();
+  document.getElementById('s-key-hint').textContent = (!own && localStorage.getItem('lagerfeld_apikey')) ? 'Automatisch von Lagerfeld übernommen.' : '';
+  var sum = db.entries.reduce(function(s,e){ return s + e.amount; }, 0);
+  document.getElementById('s-info').textContent = db.entries.length + ' Bons gespeichert · offen gesamt ' + fmt(sum);
+  openOvl('set-ovl');
+}
+function saveSettings(){
+  var k = document.getElementById('s-key').value.trim();
+  if(k) localStorage.setItem(LS_KEY, k);
+  closeOvl('set-ovl');
+}
+function exportBackup(){
+  var blob = new Blob([JSON.stringify(db, null, 1)], { type:'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'deckel-backup-' + dayKey(new Date()) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+}
+function importBackup(inp){
+  var file = inp.files && inp.files[0];
+  inp.value = '';
+  if(!file) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var d = JSON.parse(r.result);
+      if(!d || !Array.isArray(d.entries)) throw new Error('Kein gültiges Deckel-Backup');
+      if(!confirm('Backup mit ' + d.entries.length + ' Bons laden? Die aktuellen ' + db.entries.length + ' Bons auf diesem Gerät werden ersetzt.')) return;
+      db = d; persist(); render(); closeOvl('set-ovl');
+    }catch(e){ alert('Import fehlgeschlagen: ' + e.message); }
+  };
+  r.readAsText(file);
+}
+
+/* ---------- Overlays ---------- */
+function openOvl(id){ document.getElementById(id).classList.add('show'); }
+function closeOvl(id){ document.getElementById(id).classList.remove('show'); }
+function busy(on, text){
+  if(text) document.getElementById('busy-text').textContent = text;
+  document.getElementById('busy').classList.toggle('show', !!on);
+}
+document.querySelectorAll('.ovl').forEach(function(o){
+  o.addEventListener('click', function(ev){ if(ev.target === o) closeOvl(o.id); });
+});
+
+/* ---------- Start ---------- */
+if(!getApiKey()) document.getElementById('setup').classList.add('show');
+render();
+</script>
+</body>
+</html>
