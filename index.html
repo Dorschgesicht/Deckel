@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Deckel · Rapa Bar</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{
   --bg:#191512;          /* dunkles Barholz */
@@ -39,7 +41,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
 /* Kopf */
 header{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
-.moai{width:30px;height:42px;flex:none}
+.moai{height:44px;width:auto;flex:none}
 h1{font-size:22px;font-weight:700;letter-spacing:.2px}
 .head-sub{font-size:13px;color:var(--text2)}
 .head-total{margin-left:auto;text-align:right}
@@ -127,7 +129,7 @@ h1{font-size:22px;font-weight:700;letter-spacing:.2px}
 
 <div class="wrap">
   <header>
-    <svg class="moai" viewBox="0 0 30 44" aria-hidden="true"><path fill="#4a4034" d="M20 1c-6 0-11 3-13 8-2 4-2 9-2 14l-1 18c0 2 1 3 3 3h16c2 0 3-1 3-2l-1-13c2 0 3-1 3-3v-3c0-2-1-3-3-3l-1-11c0-5-1-8-4-8zm-9 13c2-1 5-1 7 0v3c-2-1-5-1-7 0v-3z"/></svg>
+    <img class="moai" src="logo.png" alt="">
     <div>
       <h1>Deckel</h1>
       <div class="head-sub">Rapa Bar</div>
@@ -222,7 +224,7 @@ h1{font-size:22px;font-weight:700;letter-spacing:.2px}
     </div>
     <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
     <div class="set-info" id="s-info"></div>
-    <div class="set-info">Deckel v1 · Daten liegen auf diesem Gerät (Cloud-Sync folgt in einem späteren Schritt). Exportiere regelmäßig ein Backup.</div>
+    <div class="set-info">Deckel v2 · Daten liegen auf diesem Gerät (Cloud-Sync folgt in einem späteren Schritt). Exportiere regelmäßig ein Backup.</div>
     <div class="panel-btns">
       <button class="btn-ghost" onclick="closeOvl('set-ovl')">Schließen</button>
       <button class="btn-main" onclick="saveSettings()">Speichern</button>
@@ -233,7 +235,7 @@ h1{font-size:22px;font-weight:700;letter-spacing:.2px}
 <!-- Ersteinrichtung -->
 <div class="setup" id="setup">
   <div class="setup-box">
-    <svg class="moai" style="width:40px;height:56px" viewBox="0 0 30 44" aria-hidden="true"><path fill="#4a4034" d="M20 1c-6 0-11 3-13 8-2 4-2 9-2 14l-1 18c0 2 1 3 3 3h16c2 0 3-1 3-2l-1-13c2 0 3-1 3-3v-3c0-2-1-3-3-3l-1-11c0-5-1-8-4-8z"/></svg>
+    <img class="moai" style="height:64px" src="logo.png" alt="">
     <h2>Deckel einrichten</h2>
     <p>Gib einmalig deinen Anthropic API-Schlüssel ein. Er wird nur auf diesem Gerät gespeichert – derselbe Schlüssel wie bei Lagerfeld.</p>
     <input type="text" id="setup-key" class="mono" placeholder="sk-ant-…" autocomplete="off" style="width:100%;padding:12px 13px;border-radius:10px;border:1px solid #4a4034;background:var(--bg2);color:var(--text);font-size:15px">
