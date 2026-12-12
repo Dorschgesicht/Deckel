@@ -224,7 +224,7 @@ h1{font-size:22px;font-weight:700;letter-spacing:.2px}
     </div>
     <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
     <div class="set-info" id="s-info"></div>
-    <div class="set-info">Deckel v2 · Daten liegen auf diesem Gerät (Cloud-Sync folgt in einem späteren Schritt). Exportiere regelmäßig ein Backup.</div>
+    <div class="set-info">Deckel v3 · Daten liegen auf diesem Gerät (Cloud-Sync folgt in einem späteren Schritt). Exportiere regelmäßig ein Backup.</div>
     <div class="panel-btns">
       <button class="btn-ghost" onclick="closeOvl('set-ovl')">Schließen</button>
       <button class="btn-main" onclick="saveSettings()">Speichern</button>
@@ -252,7 +252,8 @@ h1{font-size:22px;font-weight:700;letter-spacing:.2px}
 
 <script>
 var PROXY_URL = 'https://lagerfeld-proxy.hengsthansen.workers.dev/';
-var MODEL = 'claude-sonnet-4-5-20250929';
+var MODEL = 'claude-sonnet-5-5';   // Vorgänger claude-sonnet-4-5 wurde am 30.11.2026 abgeschaltet
+var MAX_TOKENS = 16000;            // das Modell denkt vor der Antwort kurz nach – das zählt zum Limit mit
 var LS_DB = 'deckel_db1';
 var LS_KEY = 'deckel_apikey';
 var MIN_YEAR = 2022;
@@ -370,7 +371,7 @@ function apiExtract(b64){
     headers: { 'Content-Type':'application/json', 'x-api-key': getApiKey(), 'anthropic-version':'2023-06-01' },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: 400,
+      max_tokens: MAX_TOKENS,
       messages: [{ role:'user', content: [
         { type:'image', source:{ type:'base64', media_type:'image/jpeg', data: b64 } },
         { type:'text', text: PROMPT }
@@ -379,11 +380,53 @@ function apiExtract(b64){
   }).then(function(r){ return r.json(); })
   .then(function(data){
     if(data.error) throw new Error(data.error.message || 'API-Fehler');
-    var text = (data.content || []).map(function(b){ return b.text || ''; }).join('');
-    text = text.replace(/```json|```/g, '').trim();
-    var j = JSON.parse(text);
+    if(data.stop_reason === 'max_tokens') throw new Error('Antwort der KI wurde abgeschnitten – bitte noch einmal versuchen');
+    var j = lastJson(apiText(data), function(v){
+      return !Array.isArray(v) && ('datum' in v || 'total' in v || 'namen' in v);
+    });
+    if(!j) throw new Error('Antwort der KI war nicht lesbar – bitte noch einmal versuchen');
     return j;
   });
+}
+
+/* ---------- KI-Antwort lesen ----------
+   Das Modell liefert außer Text auch „Denk"-Blöcke und schreibt das JSON manchmal
+   erst nach etwas Vortext. Deshalb: nur die Textblöcke nehmen und darin den
+   LETZTEN vollständigen JSON-Wert suchen, der zur erwarteten Form passt. */
+function apiText(data){
+  return ((data && data.content) || [])
+    .filter(function(b){ return b && b.type === 'text' && typeof b.text === 'string'; })
+    .map(function(b){ return b.text; }).join('');
+}
+/* Position hinter der schließenden Klammer des JSON-Werts, der bei „start" beginnt (sonst -1). */
+function jsonEnd(s, start){
+  var depth = 0, inStr = false;
+  for(var i = start; i < s.length; i++){
+    var c = s.charAt(i);
+    if(inStr){
+      if(c === '\\') i++;
+      else if(c === '"') inStr = false;
+    }
+    else if(c === '"') inStr = true;
+    else if(c === '{' || c === '[') depth++;
+    else if(c === '}' || c === ']'){ depth--; if(depth === 0) return i + 1; }
+  }
+  return -1;
+}
+function lastJson(text, fits){
+  var s = String(text || ''), found = null, i = 0;
+  var budget = 3000000;   // Schutz: bei kaputten Riesen-Antworten nicht endlos rechnen
+  while(i < s.length && budget > 0){
+    var c = s.charAt(i);
+    if(c === '{' || c === '['){
+      var end = jsonEnd(s, i), val = null;
+      budget -= (end > 0 ? end : s.length) - i;
+      if(end > 0){ try{ val = JSON.parse(s.slice(i, end)); }catch(e){ val = null; } }
+      if(val && fits(val)){ found = val; i = end; continue; }
+    }
+    i++;
+  }
+  return found;
 }
 
 /* ---------- Prüf-Panel ---------- */
